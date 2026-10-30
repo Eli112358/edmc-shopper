@@ -41,7 +41,7 @@ class Preferences:
         row += 1
         nbCheckbutton(
             self.frame,
-            text=str(Config.GENERAL_TRADE.ENABLED),
+            text=str(Config.GENERAL_TRADE.ENABLED).title(),
             variable=Config.GENERAL_TRADE.ENABLED.tk_var(),
             onvalue=True,
             offvalue=False
