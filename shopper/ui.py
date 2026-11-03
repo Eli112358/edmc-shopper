@@ -20,4 +20,7 @@ class UI:
         message_text: str = f"Shopper v{self.shopper.version} loaded"
         message = Label(self.frame, text=message_text)
         message.grid()
+        # add buttons for prev step, next step, clear flight plan, and compute new flight plan
+        # if there is not a flight plan:
+            # disable all but compute new flight plan
         return self.frame
