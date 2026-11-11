@@ -9,6 +9,8 @@ from config import appname as edmc_app_name, config as edmc_config
 
 from load import PLUGIN_NAME
 
+# Heavily inspired by https://github.com/karolnowacki/edmc-colonisation-plugin
+
 SupportedTypes = int | str | list[str] | bool
 NOT_IMPLEMENTED_TEMPLATE: str = "Cannot handle get value of type {}"
 
