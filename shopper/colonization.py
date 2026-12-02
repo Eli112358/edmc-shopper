@@ -1,4 +1,5 @@
 from dataclasses import dataclass, asdict
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import quote
@@ -79,7 +80,20 @@ class Colonization(CachedJsonData, Worker):
         self.save()
 
     def _update_data(self):
-        return NotImplemented
+        if len(self.constructions) == 0:
+            self._get_active_build()
+            return
+        for construction in self.constructions:
+            if self.stopped:
+                self._stopping()
+                break
+            data = self._get_data(RavenColonial.LAST.format(projectId=construction.buildId)).text.strip('"')
+            cached_timestamp: datetime = datetime.fromisoformat(construction.timestamp)
+            fetched_timestamp: datetime = datetime.fromisoformat(data)
+            out_dated = fetched_timestamp > cached_timestamp
+            if out_dated:
+                self._get_active_build()
+                break
 
     def _check_completed(self):
         return NotImplemented
