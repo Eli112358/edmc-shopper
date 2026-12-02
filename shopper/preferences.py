@@ -30,8 +30,8 @@ class Preferences(Module):
         row += 1
         nbCheckbutton(
             self.frame,
-            text=str(Config.GENERAL_TRADE.ENABLED).title(),
-            variable=Config.GENERAL_TRADE.ENABLED.tk_var(),
+            text=str(Config.MODES.GENERAL_TRADE.ENABLED).title(),
+            variable=Config.MODES.GENERAL_TRADE.ENABLED.tk_var(),
             onvalue=True,
             offvalue=False
         ).grid(row=row, column=0)

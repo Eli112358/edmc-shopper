@@ -81,6 +81,10 @@ class GeneralTrade(ConfigGroup):
     ENABLED: ConfigField = ConfigField(_ROOT / "enabled", True, "Weather or not to fill remaining cargo space with profitable commodities")
 
 
+class Modes(ConfigGroup):
+    _ROOT: Path = ROOT / "modes"
+    GENERAL_TRADE: GeneralTrade = GeneralTrade()
+
 
 class Starmap(ConfigGroup):
     _ROOT: Path = ROOT / "star_map"
@@ -89,7 +93,7 @@ class Starmap(ConfigGroup):
 
 @dataclass
 class Config:
-    GENERAL_TRADE = GeneralTrade
+    MODES: Modes = Modes()
     STAR_MAP: Starmap = Starmap()
 
     @classmethod
