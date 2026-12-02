@@ -1,5 +1,8 @@
 from logging import Logger, getLogger
+from os import getenv
 from pathlib import Path
+from platform import system
+from typing import Callable
 
 from semantic_version import Version
 
@@ -8,9 +11,15 @@ from .preferences import Preferences
 from .ui import UI
 
 JsonData = dict[str, object]
+DATA_DIRS: dict[str, Callable[[], str]] = {
+    'Darwin': lambda: "~/Library/Application Support",
+    'Linux': lambda: getenv("XDG_DATA_HOME", "~/.local/share"),
+    'Windows': lambda: getenv("LOCALAPPDATA", "")
+}
 
 
 class Shopper:
+    data_dir: Path
     plugin_dir: Path
 
     def __init__(self, plugin_name: str, version: Version):
@@ -19,6 +28,12 @@ class Shopper:
         self.logger: Logger = getLogger(f"{Config.app_name()}.{self.plugin_name}")
         self.preferences = Preferences(self)
         self.ui: UI = UI(self)
+        system_type = system()
+        if system_type not in DATA_DIRS.keys():
+            fallback_system_type = "Windows"
+            self.logger.warning(f"System {system_type} not supported. Falling back to {fallback_system_type}")
+            system_type = fallback_system_type
+        self.data_dir = Path(DATA_DIRS[system_type]()).expanduser() / "EDMarketConnector" / self.plugin_name
 
     def start(self, plugin_dir: str):
         self.logger.debug(f"Starting plugin {self.plugin_name} from {plugin_dir}")
