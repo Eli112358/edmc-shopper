@@ -80,9 +80,13 @@ class GeneralTrade(ConfigGroup):
     _ROOT: Path = ROOT / "mode" / "general_trade"
     ENABLED: ConfigField = ConfigField(_ROOT / "enabled", True, "Weather or not to fill remaining cargo space with profitable commodities")
 
+class Colonization(ConfigGroup):
+    _ROOT: Path = ROOT / "mode" / "colonization"
+    ENABLED: ConfigField = ConfigField(_ROOT / "enabled", True, "Shop for colony resources")
 
 class Modes(ConfigGroup):
     _ROOT: Path = ROOT / "modes"
+    COLONIZATION: Colonization = Colonization()
     GENERAL_TRADE: GeneralTrade = GeneralTrade()
 
 
