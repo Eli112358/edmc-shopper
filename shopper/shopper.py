@@ -6,6 +6,7 @@ from typing import Callable
 
 from semantic_version import Version
 
+from .colonization import Colonization
 from .config import Config
 from .preferences import Preferences
 from .ui import UI
@@ -36,6 +37,7 @@ class Shopper:
             self.logger.warning(f"System {system_type} not supported. Falling back to {fallback_system_type}")
             system_type = fallback_system_type
         self.data_dir = Path(DATA_DIRS[system_type]()).expanduser() / "EDMarketConnector" / self.plugin_name
+        self.colonization: Colonization = Colonization(self)
         self.worker = MainWorker(self)
 
     def start(self, plugin_dir: str):
