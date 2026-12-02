@@ -11,7 +11,7 @@ from load import PLUGIN_NAME
 
 # Heavily inspired by https://github.com/karolnowacki/edmc-colonisation-plugin
 
-SupportedTypes = int | str | list[str] | bool
+SupportedTypes = bool | int | str | list[str]
 NOT_IMPLEMENTED_TEMPLATE: str = "Cannot handle get value of type {}"
 
 ROOT = Path(PLUGIN_NAME)
@@ -97,10 +97,10 @@ class StarMap(ConfigGroup):
 class Config:
     GENERAL_TRADE = GeneralTrade
     RAVEN_COLONIAL = RavenColonial
-    STAR_MAP = StarMap
+    STAR_MAP: Starmap = Starmap()
 
     @classmethod
-    def app_name(cls):
+    def app_name(cls) -> str:
         return edmc_app_name
 
     @classmethod
