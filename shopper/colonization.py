@@ -1,6 +1,7 @@
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from requests import get, Response
 
@@ -74,7 +75,8 @@ class Colonization(CachedJsonData, Worker):
         return response
 
     def _get_active_build(self):
-        return NotImplemented
+        self._decode(self._get_data(RavenColonial.ACTIVE.format(commander=quote(self._commander_name))).json())
+        self.save()
 
     def _update_data(self):
         return NotImplemented
