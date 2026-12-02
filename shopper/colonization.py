@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Any
 
@@ -49,10 +49,10 @@ class Colonization(CachedJsonData, Worker):
     constructions: list[Construction] = []
 
     def _encode(self) -> object:
-        return NotImplemented
+        return [asdict(construction) for construction in self.constructions]
 
     def _decode(self, data: Any):
-        return NotImplemented
+        self.constructions = [Construction(**entry) for entry in data]
 
     def _get_file(self) -> Path:
         return self.shopper.data_dir / COLONIZATION_FILENAME
