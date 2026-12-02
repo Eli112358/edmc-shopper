@@ -107,7 +107,16 @@ class Colonization(CachedJsonData, Worker):
                 Config.MODES.COLONIZATION.CONSTRUCTION_STATES.pop(fetched_construction.buildId, None)
 
     def _gather_commodities_needed(self):
-        return NotImplemented
+        self._commodities_needed = {}
+        for construction in self.constructions:
+            if self.stopped:
+                self._stopping()
+                break
+            if Config.MODES.COLONIZATION.get_construction_state(construction.buildId, construction.buildName).get():
+                for commodity, quantity in construction.commodities.items():
+                    if commodity not in self._commodities_needed:
+                        self._commodities_needed[commodity] = 0
+                    self._commodities_needed[commodity] += quantity
 
     def get_commodities_needed(self) -> dict[str, int]:
         self._run_steps([
