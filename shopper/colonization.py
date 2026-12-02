@@ -2,7 +2,10 @@ from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Any
 
+from requests import get, Response
+
 from .cached_json_data import CachedJsonData
+from .data_network import RavenColonial
 from .workers import Worker
 
 COLONIZATION_FILENAME = "colonization.json"
@@ -63,8 +66,12 @@ class Colonization(CachedJsonData, Worker):
             raise ValueError("commander_name cannot be empty")
         return self.shopper.commander
 
-    def _get_data(self, endpoint: str):
-        return NotImplemented
+    @staticmethod
+    def _get_data(endpoint: str) -> Response:
+        response = get(f"https://{RavenColonial.SERVER_NAME}{endpoint}")
+        if response.status_code != 200:
+            raise ValueError(f"Got status code: {response.status_code}; {response.text=}")
+        return response
 
     def _get_active_build(self):
         return NotImplemented
