@@ -46,6 +46,7 @@ class Construction:
 class Colonization(CachedJsonData, Worker):
     _commodities_needed: dict[str, int] = {}
     _worker_name: str = "colonization"
+    constructions: list[Construction] = []
 
     def _encode(self) -> object:
         return NotImplemented
