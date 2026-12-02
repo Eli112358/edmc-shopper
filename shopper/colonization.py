@@ -51,6 +51,7 @@ class Construction:
 
 class Colonization(CachedJsonData, Worker):
     _commodities_needed: dict[str, int] = {}
+    _pretty_print: bool = True
     _worker_name: str = "colonization"
     constructions: list[Construction] = []
 
