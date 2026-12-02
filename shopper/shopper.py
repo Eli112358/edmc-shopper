@@ -19,6 +19,7 @@ DATA_DIRS: dict[str, Callable[[], str]] = {
 
 
 class Shopper:
+    commander: str = ""
     data_dir: Path
     plugin_dir: Path
 
@@ -43,8 +44,9 @@ class Shopper:
     def stop(self):
         self.logger.debug(f"Stopping plugin {self.plugin_name}")
 
-    def journal_entry(self, cmdr: str, is_beta: bool, system: str, station: str, entry: JsonData, state: JsonData):
-        pass
+    def journal_entry(self, cmdr: str, is_beta: bool, start_system: str, station: str, entry: JsonData, state: JsonData):
+        if cmdr != self.commander:
+            self.commander = cmdr
 
     def capi_fleet_carrier(self, data: JsonData):
         pass
