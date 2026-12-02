@@ -7,6 +7,7 @@ from urllib.parse import quote
 from requests import get, Response
 
 from .cached_json_data import CachedJsonData
+from .config import Config
 from .data_network import RavenColonial
 from .workers import Worker
 
@@ -96,7 +97,14 @@ class Colonization(CachedJsonData, Worker):
                 break
 
     def _check_completed(self):
-        return NotImplemented
+        for construction in self.constructions:
+            if self.stopped:
+                self._stopping()
+                break
+            data = self._get_data(RavenColonial.PROJECT.format(projectId=construction.buildId))
+            fetched_construction = Construction(**data.json())
+            if fetched_construction.complete:
+                Config.MODES.COLONIZATION.CONSTRUCTION_STATES.pop(fetched_construction.buildId, None)
 
     def _gather_commodities_needed(self):
         return NotImplemented
