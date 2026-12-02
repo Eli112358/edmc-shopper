@@ -1,7 +1,6 @@
-from logging import Logger
-from tkinter import StringVar, Frame
+from tkinter import Frame
+from tkinter.font import Font, nametofont
 
-from functools import partial
 # noinspection unresolved-references
 from myNotebook import (
     Button as nbButton,
@@ -10,23 +9,13 @@ from myNotebook import (
     Frame as nbFrame,
     Label as nbLabel,
 )
-from tkinter.font import Font, nametofont
-from typing import TYPE_CHECKING
 
 from .config import Config
-
-if TYPE_CHECKING:
-    from .shopper import Shopper
+from .module import Module
 
 
-class Preferences:
+class Preferences(Module):
     frame: nbFrame
-    mode_vars: dict[str, StringVar]
-    rc_api_key_var: StringVar
-
-    def __init__(self, shopper: Shopper):
-        self.shopper = shopper
-        self.logger: Logger = shopper.logger.getChild("preferences")
 
     # noinspection unused-parameter
     def get_frame(self, parent: Frame, cmdr: str, is_beta: bool) -> nbFrame:
@@ -48,12 +37,6 @@ class Preferences:
         ).grid(row=row, column=0)
         row += 1
         nbLabel(self.frame, text="Colonization", font=section_font).grid(row=row, column=0)
-        row += 1
-        nbLabel(self.frame, text="Raven Colonial API Key").grid(row=row, column=0)
-        rc_api_key: nbEntryMenu = nbEntryMenu(self.frame, textvariable=Config.RAVEN_COLONIAL.API_KEY.tk_var(), show="*")
-        rc_api_key.grid(row=row, column=1)
-        rc_api_key_toggle = partial(self._toggle_api_key_visibility, rc_api_key)
-        nbButton(self.frame, text="👁", width=3, command=rc_api_key_toggle).grid(row=row, column=2)
         return self.frame
 
     @staticmethod

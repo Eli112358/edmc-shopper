@@ -1,31 +1,43 @@
 from dataclasses import dataclass, fields
 from pathlib import Path
 from tkinter import Variable, BooleanVar, IntVar, StringVar
-
-from enum import Enum
+from typing import Any, Callable
 
 # noinspection unresolved-references
 from config import appname as edmc_app_name, config as edmc_config
-
-from load import PLUGIN_NAME
 
 # Heavily inspired by https://github.com/karolnowacki/edmc-colonisation-plugin
 
 SupportedTypes = bool | int | str | list[str]
 NOT_IMPLEMENTED_TEMPLATE: str = "Cannot handle get value of type {}"
 
-ROOT = Path(PLUGIN_NAME)
+ROOT: Path = Path("shopper")
 
-class ConfigGroup(Enum):
+class ConfigField:
+    default: bool | int | str | list[str]
+    description: str
+    key: str
+    var_type: str
+    edmc_config_getters: dict[str, Callable[..., Any]] = {
+        'bool': lambda self: edmc_config.get_bool(self.key, default=self.default),
+        'int': lambda self: edmc_config.get_int(self.key, default=self.default),
+        'str': lambda self: edmc_config.get_str(self.key, default=self.default),
+        'list': lambda self: edmc_config.get_list(self.key, default=self.default)
+    }
+    tk_vars: dict[str, Callable[..., Variable]] = {
+        'bool': lambda self: BooleanVar(value=self.get_bool()),
+        'int': lambda self: IntVar(value=self.get_int()),
+        'str': lambda self: StringVar(value=self.get_str()),
+    }
 
-    def __init__(self, path: Path, var_type: type, default: object=None):
-        self._path = path
-        self.key = str(path).replace("/", ".")
-        self.var_type = var_type
+    def __init__(self, path: Path, default: SupportedTypes, description: str):
+        self.description = description
         self.default = default
+        self.key = str(path).replace("/", ".")
+        self.var_type = type(default).__name__
 
     def __str__(self):
-        return self.name
+        return self.key.split(".")[-1]
 
     @classmethod
     def save_all(cls):
@@ -33,28 +45,9 @@ class ConfigGroup(Enum):
             cls.__dict__[key].save()
 
     def get(self) -> SupportedTypes:
-        if self.var_type == bool:
-            return self.get_bool()
-        if self.var_type == int:
-            return self.get_int()
-        if self.var_type == str:
-            return self.get_str()
-        if self.var_type == list:
-            return self.get_list()
-
-        raise NotImplementedError(NOT_IMPLEMENTED_TEMPLATE.format(self.var_type))
-
-    def get_bool(self) -> bool:
-        return edmc_config.get_bool(self.key, default=self.default)
-
-    def get_int(self) -> int:
-        return edmc_config.get_int(self.key, default=self.default)
-
-    def get_str(self) -> str:
-        return edmc_config.get_str(self.key, default=self.default)
-
-    def get_list(self) -> list:
-        return edmc_config.get_list(self.key, default=self.default)
+        if self.var_type not in self.edmc_config_getters.keys():
+            raise NotImplementedError(NOT_IMPLEMENTED_TEMPLATE.format(self.var_type))
+        return self.edmc_config_getters.get(self.var_type, lambda x: -1)(self)
 
     def save(self):
         self.set(self.tk_var().get())
@@ -63,40 +56,40 @@ class ConfigGroup(Enum):
         edmc_config.set(self.key, value)
 
     def tk_var(self) -> Variable:
-        if self.var_type == bool:
-            return BooleanVar(value=self.get_bool())
-        if self.var_type == int:
-            return IntVar(value=self.get_int())
-        if self.var_type == str:
-            return StringVar(value=self.get_str())
-
-        # noinspection string-conversion-without-dunder-method
-        raise NotImplementedError(NOT_IMPLEMENTED_TEMPLATE.format(self.var_type))
+        if self.var_type not in self.tk_vars.keys():
+            raise NotImplementedError(NOT_IMPLEMENTED_TEMPLATE.format(self.var_type))
+        return self.tk_vars.get(self.var_type, lambda x: BooleanVar(value=False))(self)
 
     def tk_str_var(self) -> StringVar:
         return StringVar(value=str(self.get()))
 
 
-# noinspection unresolved-references
+class ConfigGroup:
+    _ROOT: Path
+    @classmethod
+    def save_all(cls):
+        for key, item in cls.__dict__.items():
+            if type(item) is ConfigGroup:
+                item.save_all()
+            if type(item) is ConfigField:
+                item.save()
+            raise TypeError(f"Unknown config field '{cls._ROOT / key}' of type '{type(item)}'")
+
+
 class GeneralTrade(ConfigGroup):
-    _ROOT = ROOT / "general_trade", None, None
-    ENABLED = _ROOT[0] / "enabled", bool, True
+    _ROOT: Path = ROOT / "mode" / "general_trade"
+    ENABLED: ConfigField = ConfigField(_ROOT / "enabled", True, "Weather or not to fill remaining cargo space with profitable commodities")
 
 
-# noinspection unresolved-references
-class RavenColonial(ConfigGroup):
-    _ROOT = ROOT / "raven_colonial", None, None
-    API_KEY = _ROOT[0] / "api_key", str, ""
 
-# noinspection unresolved-references
-class StarMap(ConfigGroup):
-    _ROOT = ROOT / "star_map", None, None
-    RADIUS = _ROOT[0] / "radius", int, 50
+class Starmap(ConfigGroup):
+    _ROOT: Path = ROOT / "star_map"
+    RADIUS: ConfigField = ConfigField(_ROOT / "radius", 50, "Radius to get star system coordinates from Starmap")
+
 
 @dataclass
 class Config:
     GENERAL_TRADE = GeneralTrade
-    RAVEN_COLONIAL = RavenColonial
     STAR_MAP: Starmap = Starmap()
 
     @classmethod
