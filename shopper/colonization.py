@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -7,7 +8,44 @@ from .workers import Worker
 COLONIZATION_FILENAME = "colonization.json"
 
 
+# noinspection SpellCheckingInspection
+@dataclass
+class Construction:
+    timestamp: str
+    eTag: str
+    buildId: str
+    sumNeed: int
+    maxNeed: int
+    complete: bool
+    commodities: dict[str, int]
+    ready: list
+    linkedFC: list
+    buildType: str
+    buildName: str
+    marketId: int
+    systemAddress: int
+    systemName: str
+    starPos: list[float]
+    bodyNum: int
+    bodyName: str
+    factionName: str | None
+    architectName: str
+    discordLink: str | None
+    timeDue: str | None
+    timeCompleted: str | None
+    timestarted: str | None
+    isPrimaryPort: bool
+    commanders: dict[str, list]
+    notes: str
+    bodyType: object | None
+    bodyFeatures: object | None
+    systemFeatures: object | None
+    reserveLevel: object | None
+
+
 class Colonization(CachedJsonData, Worker):
+    _commodities_needed: dict[str, int] = {}
+    _worker_name: str = "colonization"
 
     def _encode(self) -> object:
         return NotImplemented
