@@ -82,7 +82,15 @@ class GeneralTrade(ConfigGroup):
 
 class Colonization(ConfigGroup):
     _ROOT: Path = ROOT / "mode" / "colonization"
+    CONSTRUCTIONS: ConfigField = ConfigField(_ROOT / "constructions", [], "List of colonization construction build IDs")
+    CONSTRUCTION_STATES: dict[str, ConfigField] = {}
     ENABLED: ConfigField = ConfigField(_ROOT / "enabled", True, "Shop for colony resources")
+
+    def get_construction_state(self, build_id: str, build_name: str) -> ConfigField:
+        if build_id not in self.CONSTRUCTION_STATES.keys():
+            self.CONSTRUCTION_STATES[build_id] = ConfigField(self._ROOT / build_id, True, build_name)
+        return self.CONSTRUCTION_STATES[build_id]
+
 
 class Modes(ConfigGroup):
     _ROOT: Path = ROOT / "modes"
