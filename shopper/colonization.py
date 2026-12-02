@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 from requests import get, Response
 
-from .util import CachedJsonData, Worker
+from .util import CachedJsonData, Worker, Commodities
 from .config import Config
 from .data_network import RavenColonial
 
@@ -49,7 +49,7 @@ class Construction:
 
 
 class Colonization(CachedJsonData, Worker):
-    _commodities_needed: dict[str, int] = {}
+    _commodities_needed: Commodities = Commodities()
     _pretty_print: bool = True
     _worker_name: str = "colonization"
     constructions: list[Construction] = []
@@ -107,18 +107,15 @@ class Colonization(CachedJsonData, Worker):
                 Config.MODES.COLONIZATION.CONSTRUCTION_STATES.pop(fetched_construction.buildId, None)
 
     def _gather_commodities_needed(self):
-        self._commodities_needed = {}
+        self._commodities_needed = Commodities()
         for construction in self.constructions:
             if self.stopped:
                 self._stopping()
                 break
             if Config.MODES.COLONIZATION.get_construction_state(construction.buildId, construction.buildName).get():
-                for commodity, quantity in construction.commodities.items():
-                    if commodity not in self._commodities_needed:
-                        self._commodities_needed[commodity] = 0
-                    self._commodities_needed[commodity] += quantity
+                self._commodities_needed.update(construction.commodities)
 
-    def get_commodities_needed(self) -> dict[str, int]:
+    def get_commodities_needed(self) -> Commodities:
         self._run_steps([
             self.load,
             self._check_completed,

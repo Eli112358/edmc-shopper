@@ -54,6 +54,15 @@ class CachedJsonData(Module):
         dump(self._encode(), open(self._path, "w"), indent=indent)
 
 
+class Commodities(dict[str, int]):
+    # noinspection method-overriding
+    def update(self, other: dict[str, int], /) -> None:
+        for key in other.keys():
+            if key not in self.keys():
+                self[key] = 0
+            self[key] += other[key]
+
+
 class Worker(Module):
     _stop_event: Event
     _worker_name: str

@@ -2,7 +2,6 @@ from threading import Thread, Event
 from typing import TYPE_CHECKING
 
 from .config import Config
-from .flight_plan import FlightPlan
 from .util import Worker
 
 if TYPE_CHECKING:
