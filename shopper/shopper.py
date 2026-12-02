@@ -9,6 +9,7 @@ from semantic_version import Version
 from .config import Config
 from .preferences import Preferences
 from .ui import UI
+from .workers import MainWorker
 
 JsonData = dict[str, object]
 DATA_DIRS: dict[str, Callable[[], str]] = {
@@ -35,6 +36,7 @@ class Shopper:
             self.logger.warning(f"System {system_type} not supported. Falling back to {fallback_system_type}")
             system_type = fallback_system_type
         self.data_dir = Path(DATA_DIRS[system_type]()).expanduser() / "EDMarketConnector" / self.plugin_name
+        self.worker = MainWorker(self)
 
     def start(self, plugin_dir: str):
         self.logger.debug(f"Starting plugin {self.plugin_name} from {plugin_dir}")
@@ -43,10 +45,14 @@ class Shopper:
 
     def stop(self):
         self.logger.debug(f"Stopping plugin {self.plugin_name}")
+        self.worker.stop()
+        self.worker.join()
+        self.logger.debug(f"Stopped plugin {self.plugin_name}")
 
     def journal_entry(self, cmdr: str, is_beta: bool, start_system: str, station: str, entry: JsonData, state: JsonData):
         if cmdr != self.commander:
             self.commander = cmdr
+            self.worker.start()
 
     def capi_fleet_carrier(self, data: JsonData):
         pass
