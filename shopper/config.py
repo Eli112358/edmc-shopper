@@ -65,7 +65,7 @@ class ConfigField:
 
 
 class ConfigGroup:
-    _ROOT: Path
+    _PATH: Path
 
     @classmethod
     def save_all(cls):
@@ -74,34 +74,34 @@ class ConfigGroup:
                 item.save_all()
             if type(item) is ConfigField:
                 item.save()
-            raise TypeError(f"Unknown config field '{cls._ROOT / key}' of type '{type(item)}'")
+            raise TypeError(f"Unknown config field '{cls._PATH / key}' of type '{type(item)}'")
 
 
 class GeneralTrade(ConfigGroup):
-    _ROOT: Path = ROOT / "mode" / "general_trade"
-    ENABLED: ConfigField = ConfigField(_ROOT / "enabled", True, "Weather or not to fill remaining cargo space with profitable commodities")
+    _PATH: Path = ROOT / "mode" / "general_trade"
+    ENABLED: ConfigField = ConfigField(_PATH / "enabled", True, "Weather or not to fill remaining cargo space with profitable commodities")
 
 class Colonization(ConfigGroup):
-    _ROOT: Path = ROOT / "mode" / "colonization"
-    CONSTRUCTIONS: ConfigField = ConfigField(_ROOT / "constructions", [], "List of colonization construction build IDs")
+    _PATH: Path = ROOT / "mode" / "colonization"
+    CONSTRUCTIONS: ConfigField = ConfigField(_PATH / "constructions", [], "List of colonization construction build IDs")
     CONSTRUCTION_STATES: dict[str, ConfigField] = {}
-    ENABLED: ConfigField = ConfigField(_ROOT / "enabled", True, "Shop for colony resources")
+    ENABLED: ConfigField = ConfigField(_PATH / "enabled", True, "Shop for colony resources")
 
     def get_construction_state(self, build_id: str, build_name: str) -> ConfigField:
         if build_id not in self.CONSTRUCTION_STATES.keys():
-            self.CONSTRUCTION_STATES[build_id] = ConfigField(self._ROOT / build_id, True, build_name)
+            self.CONSTRUCTION_STATES[build_id] = ConfigField(self._PATH / build_id, True, build_name)
         return self.CONSTRUCTION_STATES[build_id]
 
 
 class Modes(ConfigGroup):
-    _ROOT: Path = ROOT / "modes"
+    _PATH: Path = ROOT / "modes"
     COLONIZATION: Colonization = Colonization()
     GENERAL_TRADE: GeneralTrade = GeneralTrade()
 
 
 class Starmap(ConfigGroup):
-    _ROOT: Path = ROOT / "star_map"
-    RADIUS: ConfigField = ConfigField(_ROOT / "radius", 50, "Radius to get star system coordinates from Starmap")
+    _PATH: Path = ROOT / "star_map"
+    RADIUS: ConfigField = ConfigField(_PATH / "radius", 50, "Radius to get star system coordinates from Starmap")
 
 
 @dataclass
