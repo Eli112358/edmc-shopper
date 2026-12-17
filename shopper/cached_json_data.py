@@ -2,7 +2,7 @@ from json import load, dump
 from pathlib import Path
 from typing import Any, TYPE_CHECKING
 
-from .module import Module
+from .util import Module
 
 if TYPE_CHECKING:
     from .shopper import Shopper

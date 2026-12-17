@@ -1,6 +1,6 @@
 from tkinter import Frame, Label
 
-from .module import Module
+from .util import Module
 
 
 class UI(Module):

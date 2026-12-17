@@ -11,7 +11,7 @@ from myNotebook import (
 )
 
 from .config import Config
-from .module import Module
+from .util import Module
 
 
 class Preferences(Module):

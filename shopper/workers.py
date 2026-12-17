@@ -3,7 +3,7 @@ from typing import TYPE_CHECKING, Callable
 
 from .config import Config
 from .flight_plan import FlightPlan
-from .module import Module
+from .util import Module
 
 if TYPE_CHECKING:
     from .shopper import Shopper
