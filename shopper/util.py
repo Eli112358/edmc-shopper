@@ -58,9 +58,6 @@ class Worker(Module):
     _stop_event: Event
     _worker_name: str
 
-    def __init__(self, shopper: Shopper):
-        super().__init__(shopper)
-
     def _run_steps(self, steps: list[Callable[[], None]], pre_checks: list[Callable[[], bool]] | None = None):
         if pre_checks is None:
             pre_checks = []
