@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 from requests import get, Response
 
-from .cached_json_data import CachedJsonData
+from .util import CachedJsonData
 from .config import Config
 from .data_network import RavenColonial
 from .workers import Worker
