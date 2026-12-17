@@ -1,43 +1,12 @@
 from threading import Thread, Event
-from typing import TYPE_CHECKING, Callable
+from typing import TYPE_CHECKING
 
 from .config import Config
 from .flight_plan import FlightPlan
-from .util import Module
+from .util import Worker
 
 if TYPE_CHECKING:
     from .shopper import Shopper
-
-
-class Worker(Module):
-    _stop_event: Event
-    _worker_name: str
-
-    def __init__(self, shopper: Shopper):
-        super().__init__(shopper)
-
-    def _run_steps(self, steps: list[Callable[[], None]], pre_checks: list[Callable[[], bool]] | None = None):
-        if pre_checks is None:
-            pre_checks = []
-        self.logger.debug(f"Worker {self._worker_name} started...")
-        for step in steps:
-            if self.stopped:
-                self._stopping()
-                return
-            for pre_check in pre_checks:
-                if pre_check():
-                    return
-            step()
-        self.logger.debug(f"Worker {self._worker_name} finished.")
-
-    def _stopping(self):
-        self.logger.debug(f"Stopping {self._worker_name} worker...")
-
-    @property
-    def stopped(self) -> bool:
-        if self._worker_name == "main":
-            return self._stop_event.is_set()
-        return self.shopper.worker.stopped
 
 
 class MainWorker(Worker, Thread):

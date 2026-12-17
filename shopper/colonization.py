@@ -6,10 +6,9 @@ from urllib.parse import quote
 
 from requests import get, Response
 
-from .util import CachedJsonData
+from .util import CachedJsonData, Worker
 from .config import Config
 from .data_network import RavenColonial
-from .workers import Worker
 
 COLONIZATION_FILENAME = "colonization.json"
 

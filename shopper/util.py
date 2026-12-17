@@ -1,7 +1,8 @@
 from json import load, dump
 from logging import Logger
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from threading import Event
+from typing import TYPE_CHECKING, Any, Callable
 
 if TYPE_CHECKING:
     from .shopper import Shopper
@@ -51,3 +52,34 @@ class CachedJsonData(Module):
             parent.mkdir(parents=False, exist_ok=True)
         indent = 4 if self._pretty_print else 0
         dump(self._encode(), open(self._file, "w"), indent=indent)
+
+
+class Worker(Module):
+    _stop_event: Event
+    _worker_name: str
+
+    def __init__(self, shopper: Shopper):
+        super().__init__(shopper)
+
+    def _run_steps(self, steps: list[Callable[[], None]], pre_checks: list[Callable[[], bool]] | None = None):
+        if pre_checks is None:
+            pre_checks = []
+        self.logger.debug(f"Worker {self._worker_name} started...")
+        for step in steps:
+            if self.stopped:
+                self._stopping()
+                return
+            for pre_check in pre_checks:
+                if pre_check():
+                    return
+            step()
+        self.logger.debug(f"Worker {self._worker_name} finished.")
+
+    def _stopping(self):
+        self.logger.debug(f"Stopping {self._worker_name} worker...")
+
+    @property
+    def stopped(self) -> bool:
+        if self._worker_name == "main":
+            return self._stop_event.is_set()
+        return self.shopper.worker.stopped
