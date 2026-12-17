@@ -25,9 +25,9 @@ class ConfigField:
         'list': lambda self: edmc_config.get_list(self.key, default=self.default)
     }
     tk_vars: dict[str, Callable[..., Variable]] = {
-        'bool': lambda self: BooleanVar(value=self.get_bool()),
-        'int': lambda self: IntVar(value=self.get_int()),
-        'str': lambda self: StringVar(value=self.get_str()),
+        'bool': lambda self: BooleanVar(value=self.edmc_config_getters['bool']()),
+        'int': lambda self: IntVar(value=self.edmc_config_getters['int']()),
+        'str': lambda self: StringVar(value=self.edmc_config_getters['str']()),
     }
 
     def __init__(self, path: Path, default: SupportedTypes, description: str):
@@ -66,6 +66,7 @@ class ConfigField:
 
 class ConfigGroup:
     _ROOT: Path
+
     @classmethod
     def save_all(cls):
         for key, item in cls.__dict__.items():
