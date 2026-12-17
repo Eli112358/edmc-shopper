@@ -60,7 +60,7 @@ class Colonization(CachedJsonData, Worker):
     def _decode(self, data: Any):
         self.constructions = [Construction(**entry) for entry in data]
 
-    def _get_file(self) -> Path:
+    def _get_path(self) -> Path:
         return self.shopper.data_dir / COLONIZATION_FILENAME
 
     @property

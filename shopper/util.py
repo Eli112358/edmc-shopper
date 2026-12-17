@@ -21,13 +21,13 @@ class Module:
 
 
 class CachedJsonData(Module):
-    _file: Path
+    _path: Path
     _loaded: bool
     _pretty_print: bool = False
 
     def __init__(self, shopper: Shopper):
         super().__init__(shopper)
-        self._file = self._get_file()
+        self._path = self._get_path()
         self._loaded: bool = False
 
     def _encode(self) -> object:
@@ -36,22 +36,22 @@ class CachedJsonData(Module):
     def _decode(self, data: Any):
         return NotImplemented
 
-    def _get_file(self) -> Path:
+    def _get_path(self) -> Path:
         return NotImplemented
 
     def load(self):
-        if not self._file.exists():
+        if not self._path.exists():
             self.save()
-        self._decode(load(open(self._file)))
+        self._decode(load(open(self._path)))
         # noinspection unbound-local-variable
         self._loaded = True
 
     def save(self):
-        parent: Path = self._file.parent
+        parent: Path = self._path.parent
         if not parent.exists():
             parent.mkdir(parents=False, exist_ok=True)
         indent = 4 if self._pretty_print else 0
-        dump(self._encode(), open(self._file, "w"), indent=indent)
+        dump(self._encode(), open(self._path, "w"), indent=indent)
 
 
 class Worker(Module):
